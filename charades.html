@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby charades</title>
+<meta name="claude:search" content="Baby shower charades with a deck of baby actions and phrases like changing a diaper or rock-a-bye baby. The card stays hidden so only the actor peeks, a countdown runs, and teams score on a scoreboard.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timer select{background:rgba(255,255,255,.16);color:#fff;font-size:16px}.timer option{color:#14203d}
+.card{margin:18px auto;max-width:720px;min-height:clamp(220px,34vh,320px);border-radius:22px;display:grid;place-items:center;text-align:center;padding:24px;background:#fff;color:#14203d;box-shadow:0 14px 0 -4px rgba(0,0,40,.25);transform:rotate(-1.2deg)}
+.card.back{background:repeating-linear-gradient(45deg,#ff8db4 0 22px,#ffa3c3 22px 44px);color:#2a0f22}
+.card .cat{display:block;font-weight:800;font-size:15px;color:var(--tile);margin-bottom:8px}
+.card .big{font-size:clamp(32px,5.4vw,64px)}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.award{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Baby charades</h1><p>Act it out, no talking. Only the actor peeks at the card.</p></div>
+  <div class="acts"><button class="sec" id="shuf">Shuffle deck</button></div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage">
+  <div class="top">
+    <span class="pill" id="count"></span>
+    <div class="timer"><span class="clock" id="clock"></span><button class="gh" id="tBtn"></button>
+      <select id="secs" aria-label="Timer length"><option value="45">45 s</option><option value="60" selected>60 s</option><option value="90">90 s</option></select></div>
+  </div>
+  <div class="bar" style="margin-top:12px"><i id="bar"></i></div>
+  <div class="card back" id="card" aria-live="polite"></div>
+  <div class="ctl">
+    <button class="gh" id="peek">Actor: peek at the card</button>
+    <button class="pri" id="show">Show everyone</button>
+    <button class="gh" id="next">Next card</button>
+  </div>
+  <div class="award" id="award"></div>
+</div></div></main>
+
+<section class="band sect"><div class="wrap"><h2>Scoreboard</h2><div id="teams"></div></div></section>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>A player from one team comes up and taps "peek" while the room looks away, then hides the card again.</li>
+    <li>Start the timer. They act it out with no words or sounds while their team shouts guesses.</li>
+    <li>Guessed in time? Give that team a point. Then the next team sends up an actor.</li>
+    <li>Tip: with the game on a TV, the actor can open the same page on their phone to peek.</li>
+  </ol>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,shuffle,teams,defTeams,timer}=G,K="charades-v1";
+const D=[
+ ["Changing a diaper","Action"],["Burping the baby","Action"],["Rocking a baby to sleep","Action"],["Giving baby a bath","Action"],
+ ["Swaddling a newborn","Action"],["Pushing a stroller","Action"],["Installing a car seat","Action"],["Building the crib","Action"],
+ ["Baby's first steps","Action"],["Crawling","Action"],["Teething","Action"],["Tummy time","Action"],
+ ["Feeding with a bottle","Action"],["Here comes the airplane","Action"],["Midnight feeding","Action"],["Morning sickness","Pregnancy"],
+ ["Waddling at nine months","Pregnancy"],["Packing the hospital bag","Pregnancy"],["Rushing to the hospital","Pregnancy"],["Taking a pregnancy test","Pregnancy"],
+ ["The ultrasound","Pregnancy"],["Gender reveal","Pregnancy"],["Opening baby gifts","Party"],["Peekaboo","Play"],
+ ["Pat-a-cake","Play"],["Itsy bitsy spider","Song"],["Rock-a-bye baby","Song"],["Twinkle twinkle little star","Song"],
+ ["Singing a lullaby","Song"],["Sleepless nights","Phrase"],["Sleep like a baby","Phrase"],["Bundle of joy","Phrase"],
+ ["Cry baby","Phrase"],["Baby talk","Phrase"],["First tooth","Thing"],["Pacifier","Thing"],
+ ["Rubber duck","Thing"],["Teddy bear","Thing"],["Jack-in-the-box","Thing"],["Baby monitor","Thing"],
+ ["Diaper bag","Thing"],["Spit up","Action"],["Bouncing baby on your knee","Action"],["Baby-proofing the house","Action"]
+];
+const S=load(K,null)||{order:shuffle(D.map((_,i)=>i)),i:0,teams:defTeams(),got:{}};
+if(S.order.length!==D.length){S.order=shuffle(D.map((_,i)=>i));S.i=0;S.got={}}
+let face="back";
+const persist=()=>save(K,S);
+const T=timer({clock:$("clock"),bar:$("bar"),btn:$("tBtn"),sel:$("secs")},()=>{});
+function render(){
+  const k=S.order[S.i],c=D[k];
+  $("count").textContent=`Card ${S.i+1} of ${D.length}`;
+  const card=$("card");card.className="card"+(face==="back"?" back":"");
+  card.innerHTML=face==="back"?`<p class="big">Baby charades</p>`:`<div><span class="cat">${c[1]}</span><p class="big">${c[0]}</p></div>`;
+  $("peek").textContent=face==="peek"?"Hide the card":"Actor: peek at the card";
+  $("show").disabled=face==="all";
+  $("award").innerHTML=face==="all"?S.teams.map((t,i)=>`<button class="${S.got[k]===i?"gh":"ok"}" data-w="${i}">${esc(t.n)} ${S.got[k]===i?"scored":"got it +1"}</button>`).join(""):"";
+}
+const tr=teams($("teams"),S,persist,render);
+$("peek").addEventListener("click",()=>{face=face==="peek"?"back":"peek";render()});
+$("show").addEventListener("click",()=>{face="all";T.stop();render()});
+$("next").addEventListener("click",()=>{S.i=(S.i+1)%D.length;face="back";T.reset();persist();render()});
+$("shuf").addEventListener("click",()=>{S.order=shuffle(S.order);S.i=0;S.got={};face="back";T.reset();persist();render()});
+$("award").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const i=+b.dataset.w,k=S.order[S.i],g=S.got[k];
+  if(g!=null&&S.teams[g])S.teams[g].s--;if(g===i)delete S.got[k];else{S.got[k]=i;S.teams[i].s++}persist();tr();render()});
+render();
+}
+</script>
+</body>
+</html>

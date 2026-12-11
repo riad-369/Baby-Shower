@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby Jeopardy</title>
+<meta name="claude:search" content="A Jeopardy-style party game for a baby shower, played from one screen. Players pick a category and point value on a blue game board, read the clue, reveal the answer and award points to teams. Includes a Daily Double, Final Jeopardy with wagers, editable team names and a live scoreboard. Also known as a baby shower trivia quiz or game show board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d6ebfb,#0f1a31);--ink:light-dark(#14203d,#eef4ff);--soft:light-dark(#4a5a7a,#aebbd6);--tile:light-dark(#2f5fd3,#2b51b3);--frame:light-dark(#1d3c96,#0a1430);--used:light-dark(#9fbde6,#182647);--pink:#ff8db4;--card:light-dark(#ffffff,#18264a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.f{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button{font:inherit;font-weight:800;min-height:44px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.embedded .bunt{display:none}.embedded header .wrap{padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bunt{display:block;width:100%;height:46px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-block:4px 18px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:4px 0 0;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.pri{background:var(--pink);color:#2a0f22}
+.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--tile)}
+</style>
+<svg class="bunt" aria-hidden="true">
+  <defs><pattern id="fl" width="150" height="46" patternUnits="userSpaceOnUse">
+    <path d="M0 5 Q75 17 150 5" stroke="#8a9bc4" stroke-width="2" fill="none"/>
+    <path d="M8 8 L44 11 L25 40Z" fill="#ff8db4"/>
+    <path d="M57 11 L93 11 L75 42Z" fill="#ffffff"/>
+    <path d="M106 11 L142 8 L125 40Z" fill="#ffd66b"/>
+  </pattern></defs>
+  <rect width="100%" height="46" fill="url(#fl)"/>
+</svg>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Baby Jeopardy</h1>
+    <p>Pick a tile, read the clue, answer in the form of a question.</p>
+  </div>
+  <div class="acts">
+    <button class="pri" id="finalBtn">Final Jeopardy</button>
+    <button class="sec" id="resetBtn">New game</button>
+  </div>
+</div></header>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.9vw,10px);background:var(--frame);padding:clamp(6px,1vw,12px);border-radius:20px;box-shadow:0 14px 30px -12px rgba(20,40,110,.45)}
+.cat{background:var(--pink);color:#2a0f22;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(13px,1.7vw,20px);line-height:1.15;display:grid;place-items:center;text-align:center;padding:10px 6px;min-height:clamp(58px,8vh,84px);border-radius:10px;overflow-wrap:break-word;hyphens:auto}
+.tile{background:linear-gradient(#3a6ae0,var(--tile));color:#fff;font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(20px,3.4vw,42px);min-height:clamp(60px,10.5vh,104px);border-radius:10px;padding:0;text-shadow:0 2px 0 rgba(0,0,40,.35);transition:transform .12s,filter .12s}
+.tile:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.tile.used{background:var(--used);text-shadow:none}
+</style>
+<main class="band"><div class="wrap">
+  <div class="board" id="board" aria-label="Game board"></div>
+</div></main>
+
+<style>
+.scores{padding-block:28px 20px}
+.scores h2,.how h2{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0 0 14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.team{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:8px;box-shadow:0 6px 16px -10px rgba(20,40,110,.5)}
+.team input{font:inherit;font-size:16px;font-weight:800;border:0;border-bottom:2px dashed var(--used);background:transparent;color:var(--ink);padding:6px 2px;min-height:40px;width:100%}
+.score{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(36px,4vw,48px);line-height:1;color:var(--tile)}
+.score.neg{color:#d23d6c}
+.adj{display:flex;flex-wrap:wrap;gap:6px}
+.adj button{background:var(--bg);padding:0 12px}
+.adj .rm{margin-left:auto;background:transparent;color:var(--soft);font-weight:600}
+#addTeam{margin-top:12px}
+.how{padding-block:8px 48px}
+.how ol{margin:0;padding-left:1.3em;max-width:70ch;display:grid;gap:4px}
+</style>
+<section class="band scores"><div class="wrap">
+  <h2>Scoreboard</h2>
+  <div class="teams" id="teams"></div>
+  <button class="sec" id="addTeam">Add a team</button>
+</div></section>
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Split guests into teams and rename them above. The host runs the screen.</li>
+    <li>Teams take turns picking a category and value. The first team to answer correctly, phrased as a question, wins the points and picks next.</li>
+    <li>A wrong answer loses the points. Use the 100 buttons to fix any slip.</li>
+    <li>One tile hides a Daily Double: only the picking team plays, and they choose their own wager.</li>
+    <li>When the board is clear, play Final Jeopardy. Every team writes down a secret wager before seeing the clue.</li>
+  </ol>
+</div></section>
+
+<style>
+#ov{position:fixed;inset:0;z-index:10;background:radial-gradient(circle at 50% 30%,#3d6fe6,#1b3a94 75%);color:#fff;display:grid;place-items:center;padding:24px max(4vw,16px);overflow-y:auto}
+#ov[hidden]{display:none}
+.ovin{max-width:1000px;width:100%;text-align:center;display:grid;gap:22px;justify-items:center}
+#ovh{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(17px,2vw,22px);background:var(--pink);color:#2a0f22;border-radius:999px;padding:6px 18px;margin:0}
+.clue{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(26px,4.6vw,56px);line-height:1.15;margin:0;max-width:24ch;text-wrap:balance}
+.small{font-size:clamp(18px,2.2vw,24px);opacity:.8;max-width:40ch}
+.ans{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(30px,5vw,60px);line-height:1.1;color:#ffd0e1;margin:0;text-wrap:balance}
+.dd{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(48px,9vw,110px);line-height:1;margin:0;color:#ffd66b;text-shadow:0 4px 0 rgba(0,0,40,.35)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.ovin .gh{background:rgba(255,255,255,.16);color:#fff}
+.ovin .ok{background:#7ee0a8;color:#08321d}
+.ovin .no{background:#ffb3c9;color:#3a0b1c}
+.ovin button:disabled{opacity:.35;cursor:default}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 8px 8px 16px;width:min(560px,100%);text-align:left}
+.sc span{font-weight:800}
+.fld{display:grid;gap:4px;text-align:left;font-weight:700}
+.fld input,.fld select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 12px;width:180px;color:#14203d;background:#fff}
+.hint{margin:0;opacity:.8;font-size:15px}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="ovh" hidden>
+  <div class="ovin">
+    <p id="ovh"></p>
+    <div id="ovb" class="ovin"></div>
+    <div id="ova" class="ovin"></div>
+    <button class="gh" id="closeBtn">Back to board</button>
+  </div>
+</div>
+
+<script>
+{
+const C=[
+ {t:"Baby animals",q:[
+  ["This baby rides around in its mother's pouch","What is a joey?"],
+  ["A baby goat shares its name with this word for a human child","What is a kid?"],
+  ["A baby owl","What is an owlet?"],
+  ["The Ugly Duckling grew up to be a swan; a baby swan is called this","What is a cygnet?"],
+  ["A baby hare, born with fur and eyes wide open","What is a leveret?"]]},
+ {t:"Nursery rhymes",q:[
+  ["He sat on a wall and had a great fall","Who is Humpty Dumpty?"],
+  ["Nimble and quick, he jumped over the candlestick","Who is Jack?"],
+  ["Little Miss Muffet sat on this before the spider sent her running","What is a tuffet?"],
+  ["In “Rock-a-bye Baby,” the cradle sits here until the bough breaks","What is the treetop?"],
+  ["In “Sing a Song of Sixpence,” this many blackbirds were baked in a pie","What is four and twenty (24)?"]]},
+ {t:"Baby gear",q:[
+  ["The snap-at-the-bottom bodysuit babies practically live in","What is a onesie?"],
+  ["Wrapping a newborn up snugly in a blanket, burrito-style","What is swaddling?"],
+  ["A small bed for the first few months, often kept right beside the parents' bed","What is a bassinet?"],
+  ["This squeezable rubber tool clears out a stuffy little nose","What is a bulb syringe (nasal aspirator)?"],
+  ["The British “pram” is short for this much longer word","What is a perambulator?"]]},
+ {t:"Tiny bodies",q:[
+  ["Newborns sleep roughly this many hours a day","What is 14 to 17 hours? (Anything in that range counts)"],
+  ["Babies are born with about 300 of these; adults end up with 206","What are bones?"],
+  ["The medical name for the soft spots on a baby's head","What are fontanelles?"],
+  ["Newborns cry plenty, but usually without these for the first few weeks","What are tears?"],
+  ["Newborns see most clearly at about this distance, roughly a parent's face during a feed","What is 8 to 12 inches (20–30 cm)?"]]},
+ {t:"Pregnancy & birth",q:[
+  ["A full-term pregnancy lasts about this many weeks","What is 40?"],
+  ["Pregnancy is split into three of these","What are trimesters?"],
+  ["This sound-wave scan gives parents their first peek at baby","What is an ultrasound?"],
+  ["These “practice” contractions are named after an English doctor","What are Braxton Hicks contractions?"],
+  ["Baby's very first poop, dark green and sticky","What is meconium?"]]}
+];
+const FJ={c:"Little bones",q:"A newborn's version of these is soft cartilage, only hardening into bone between about ages 3 and 5",a:"What are kneecaps?"};
+const K="baby-jeopardy-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S,cur=null,resetArm=0;
+
+function pickDD(){return Math.floor(Math.random()*5)+"-"+(2+Math.floor(Math.random()*3))}
+function fresh(keep){return{teams:keep?keep.map(t=>({n:t.n,s:0})):[{n:"Team Mom",s:0},{n:"Team Dad",s:0}],used:[],dd:pickDD()}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+
+function board(){
+  $("board").innerHTML=C.map(c=>`<div class="cat">${c.t}</div>`).join("")+
+  [0,1,2,3,4].map(r=>C.map((c,i)=>{const id=i+"-"+r,u=S.used.includes(id);
+    return `<button class="tile${u?" used":""}" data-id="${id}" aria-label="${c.t} for ${(r+1)*100}${u?", already played":""}">${u?"":(r+1)*100}</button>`}).join("")).join("");
+}
+function teams(){
+  $("teams").innerHTML=S.teams.map((t,i)=>`<div class="team">
+    <input id="tn${i}" data-i="${i}" value="${esc(t.n)}" aria-label="Team name">
+    <b class="score${t.s<0?" neg":""}">${t.s}</b>
+    <div class="adj"><button data-adj="-100" data-i="${i}">−100</button><button data-adj="100" data-i="${i}">+100</button>${S.teams.length>1?`<button class="rm" data-rm="${i}">Remove</button>`:""}</div>
+  </div>`).join("");
+  $("addTeam").hidden=S.teams.length>=6;
+}
+function render(){board();teams()}
+
+function openClue(id){
+  const [ci,r]=id.split("-").map(Number),c=C[ci];
+  if(!S.used.includes(id)){S.used.push(id);save();board()}
+  cur={c:c.t,q:c.q[r][0],a:c.q[r][1],v:(r+1)*100,dd:id===S.dd,team:null,done:{}};
+  $("ov").hidden=false;show(cur.dd?"wager":"clue");
+}
+function openFinal(){
+  cur={final:true,c:FJ.c,q:FJ.q,a:FJ.a,w:{},done:{}};
+  $("ov").hidden=false;show("fw");
+}
+function pts(i){return cur.final?(cur.w[i]||0):cur.v}
+function scoring(){
+  const list=S.teams.map((t,i)=>[t,i]).filter(([t,i])=>cur.team==null||cur.team===i);
+  return list.map(([t,i])=>{const p=pts(i),d=cur.done[i];
+    return `<div class="sc"><span>${esc(t.n)}</span><button class="ok" data-pts="${i}" data-sign="1"${d?" disabled":""}>Right +${p}</button><button class="no" data-pts="${i}" data-sign="-1"${d?" disabled":""}>Wrong −${p}</button></div>`}).join("");
+}
+function show(st){
+  cur.st=st;
+  const h=$("ovh"),b=$("ovb"),a=$("ova");
+  h.textContent=cur.final?"Final Jeopardy · "+cur.c:cur.c+" · "+cur.v;
+  if(st==="wager"){
+    b.innerHTML=`<p class="dd">Daily Double!</p><p class="hint">Only the picking team plays. They can wager up to their score, or up to 500 if their score is lower.</p>`;
+    a.innerHTML=`<div class="row"><label class="fld">Team<select id="ddTeam">${S.teams.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join("")}</select></label><label class="fld">Wager<input id="ddWager" type="number" inputmode="numeric" min="0" step="100" value="${cur.v}"></label></div><button class="pri" data-go="clue">Show the clue</button>`;
+  }else if(st==="fw"){
+    b.innerHTML=`<p class="clue">Category: ${cur.c}</p><p class="hint">Each team secretly writes a wager, up to their current score, then enters it here.</p>`;
+    a.innerHTML=`<div class="row">${S.teams.map((t,i)=>`<label class="fld">${esc(t.n)} (${t.s})<input id="fw${i}" type="number" inputmode="numeric" min="0" step="100" value="0"></label>`).join("")}</div><button class="pri" data-go="clue">Show the clue</button>`;
+  }else if(st==="clue"){
+    b.innerHTML=`<p class="clue">${cur.q}</p>`;
+    a.innerHTML=`<button class="pri" data-go="answer">Reveal answer</button>`;
+  }else{
+    b.innerHTML=`<p class="clue small">${cur.q}</p><p class="ans">${cur.a}</p>`;
+    a.innerHTML=scoring();
+  }
+  (a.querySelector("button,input,select")||$("closeBtn")).focus();
+}
+function closeOv(){$("ov").hidden=true;cur=null;teams()}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button");if(!el)return;
+  if(el.dataset.id){openClue(el.dataset.id);return}
+  if(el.dataset.adj){const i=+el.dataset.i;S.teams[i].s+=+el.dataset.adj;save();teams();return}
+  if(el.dataset.rm){S.teams.splice(+el.dataset.rm,1);save();teams();return}
+  if(el.dataset.go){
+    if(cur.st==="wager"){cur.team=+$("ddTeam").value;cur.v=Math.max(0,Math.round(+$("ddWager").value||0))}
+    if(cur.st==="fw"){S.teams.forEach((t,i)=>cur.w[i]=Math.max(0,Math.round(+$("fw"+i).value||0)))}
+    show(el.dataset.go);return}
+  if(el.dataset.pts){const i=+el.dataset.pts;if(cur.done[i])return;cur.done[i]=1;S.teams[i].s+=pts(i)*(+el.dataset.sign);save();teams();$("ova").innerHTML=scoring();return}
+  if(el.id==="closeBtn"){closeOv();return}
+  if(el.id==="finalBtn"){openFinal();return}
+  if(el.id==="addTeam"){S.teams.push({n:"Team "+(S.teams.length+1),s:0});save();teams();return}
+  if(el.id==="resetBtn"){
+    if(resetArm){clearTimeout(resetArm);resetArm=0;el.textContent="New game";S=fresh(S.teams);save();render();return}
+    el.textContent="Click again to reset";resetArm=setTimeout(()=>{resetArm=0;el.textContent="New game"},3000);
+  }
+});
+document.addEventListener("input",e=>{const i=e.target.dataset.i;if(e.target.id&&e.target.id.startsWith("tn")&&i!=null){S.teams[+i].n=e.target.value;save()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ov").hidden)closeOv()});
+
+function start(d){
+  S=d&&d.teams?d:null;
+  if(!S){try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}}
+  if(!S||!Array.isArray(S.teams)||!Array.isArray(S.used))S=fresh();
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

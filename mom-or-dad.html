@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mommy or daddy</title>
+<meta name="claude:search" content="Who's more likely game for a baby shower, also called the shoe game. Guests guess whether mom or dad is more likely to do something, then the parents-to-be reveal their answer and teams score for matching it.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.q{text-align:center;display:grid;gap:14px;justify-items:center;padding-block:6px}
+.qt{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(22px,3vw,34px);line-height:1.2;margin:0;max-width:32ch;text-wrap:balance}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,3vw,28px);align-items:center;width:min(100%,520px)}
+.side{border-radius:16px;padding:10px;display:grid;justify-items:center;gap:6px;color:#14203d;transition:transform .2s}
+.side.m{background:#ffd0e1}.side.d{background:#cfe3ff}
+.side.win{transform:scale(1.04);box-shadow:0 0 0 4px var(--sun)}
+.side.dim{opacity:.45}
+.side svg{width:min(100%,64px);height:auto}
+.side b{font-family:Fredoka,sans-serif;font-size:clamp(17px,2vw,22px)}
+.or{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(17px,2vw,22px)}
+.picks{display:grid;gap:6px;width:min(100%,560px)}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 6px 6px 14px;text-align:left;font-weight:800}
+.tp button{background:rgba(255,255,255,.16);color:#fff;min-width:92px}
+.tp button.on{background:#fff;color:#14203d}
+.tp.right{background:var(--mint);color:#08321d}.tp.right button{color:#08321d}
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.names .field{width:200px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1 id="h1">Mommy or daddy?</h1><p>Who's more likely? Teams guess, then the parents-to-be reveal the truth.</p></div>
+  <div class="acts"><button class="sec" id="shuf">Shuffle questions</button></div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage q">
+  <span class="pill" id="count"></span>
+  <p class="qt" id="qt"></p>
+  <div class="vs">
+    <div class="side m" id="sm"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 112 C 20 70 30 40 60 40 C 90 40 100 70 90 112Z" fill="#6b4a3a"/><circle cx="60" cy="58" r="30" fill="#f2c7a5"/><path d="M28 58 C 26 26 94 26 92 58 C 84 40 64 34 46 40 C 38 44 32 50 28 58Z" fill="#6b4a3a"/><circle cx="49" cy="60" r="3.5" fill="#14203d"/><circle cx="71" cy="60" r="3.5" fill="#14203d"/><path d="M50 72 Q60 80 70 72" stroke="#c2185b" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><b id="mn"></b></div>
+    <span class="or">or</span>
+    <div class="side d" id="sd"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M24 116 C 30 96 90 96 96 116Z" fill="#2f5fd3"/><circle cx="60" cy="58" r="30" fill="#d9a57f"/><path d="M30 54 C 28 30 92 26 90 54 C 82 42 40 40 30 54Z" fill="#2a1f1a"/><circle cx="49" cy="60" r="3.5" fill="#14203d"/><circle cx="71" cy="60" r="3.5" fill="#14203d"/><path d="M50 73 Q60 79 70 73" stroke="#14203d" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M44 82 Q60 92 76 82 L76 86 Q60 98 44 86Z" fill="#2a1f1a"/></svg><b id="dn"></b></div>
+  </div>
+  <div class="picks" id="picks"></div>
+  <div class="row center" id="rev"></div>
+  <div class="row center"><button class="gh" id="prev">Previous</button><button class="gh" id="next">Next question</button></div>
+</div></div></main>
+
+<section class="band sect"><div class="wrap"><h2>Scoreboard</h2><div id="teams"></div></div></section>
+
+<section class="band sect"><div class="wrap">
+  <details><summary>Names and questions</summary>
+    <div class="names" style="margin-top:12px"><label class="field">Mom's name<input class="inp" id="mIn"></label><label class="field">Dad's name<input class="inp" id="dIn"></label></div>
+    <label class="field">One question per line<textarea id="qs"></textarea></label>
+  </details>
+</div></section>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Seat the parents-to-be back to back. Each holds one of their own shoes and one of the other's.</li>
+    <li>Read the question. Each team locks in Mom or Dad on screen.</li>
+    <li>On three, the parents raise the shoe of whoever they think it is. Tap their answer: teams that matched score a point.</li>
+    <li>If the parents disagree, tap Both. Every team scores and everyone gets a laugh.</li>
+  </ol>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,shuffle,teams,defTeams}=G,K="mom-or-dad-v1";
+const DQ=`Who is more likely to cry when the baby is born?
+Who will change the first diaper?
+Who will be the stricter parent?
+Who will spoil the baby more?
+Who will get up for the midnight feeds?
+Who is the better cook?
+Who takes longer to get ready?
+Who is more likely to get lost on the way to the hospital?
+Who is the bigger kid at heart?
+Who will take the most baby photos?
+Who is more likely to faint in the delivery room?
+Who will sing the lullabies?
+Who will the baby wrap around their finger first?
+Who snores louder?
+Who is messier?
+Who said "I love you" first?
+Who will cry on the first day of school?
+Who will be more nervous bringing the baby home?
+Who is better at putting furniture together?
+Who will be in charge of the baby's playlist?
+Who will baby-proof the house?
+Who is more likely to forget the diaper bag?
+Who will teach the baby to drive?
+Who will say "Ask your mother" or "Ask your father" first?`;
+const S=load(K,null)||{m:"Mom",d:"Dad",qs:DQ,order:null,i:0,teams:defTeams(),pick:{},ans:{}};
+const persist=()=>save(K,S);
+const Q=()=>S.qs.split("\n").map(s=>s.trim()).filter(Boolean);
+function fixOrder(){const n=Q().length;if(!S.order||S.order.length!==n||S.order.some(x=>x>=n)){S.order=[...Array(n).keys()];S.i=0;S.pick={};S.ans={}}if(S.i>=n)S.i=Math.max(0,n-1)}
+function render(){
+  fixOrder();const qs=Q(),k=S.order[S.i],key=qs[k]||"",a=S.ans[key],p=S.pick[key]||{};
+  $("count").textContent=qs.length?`Question ${S.i+1} of ${qs.length}`:"No questions";
+  $("qt").textContent=key;$("mn").textContent=S.m;$("dn").textContent=S.d;
+  $("sm").className="side m"+(a==="m"||a==="b"?" win":a?" dim":"");$("sd").className="side d"+(a==="d"||a==="b"?" win":a?" dim":"");
+  $("picks").innerHTML=S.teams.map((t,i)=>{const ok=a&&(a==="b"||p[i]===a);return`<div class="tp${ok?" right":""}"><span>${esc(t.n)}${a?(ok?" +1":" missed it"):""}</span><button data-t="${i}" data-v="m" class="${p[i]==="m"?"on":""}"${a?" disabled":""}>${esc(S.m)}</button><button data-t="${i}" data-v="d" class="${p[i]==="d"?"on":""}"${a?" disabled":""}>${esc(S.d)}</button></div>`}).join("");
+  $("rev").innerHTML=a?`<button class="gh" data-a="">Undo the answer</button>`:`<span style="font-weight:800">The parents said:</span><button class="pri" data-a="m">${esc(S.m)}</button><button class="pri" data-a="d">${esc(S.d)}</button><button class="gh" data-a="b">Both</button>`;
+  $("prev").disabled=S.i===0;$("next").disabled=S.i>=qs.length-1;
+  $("h1").textContent=S.m==="Mom"&&S.d==="Dad"?"Mommy or daddy?":`${S.m} or ${S.d}?`;
+}
+function score(key,sign){const a=S.ans[key],p=S.pick[key]||{};S.teams.forEach((t,i)=>{if(a==="b"||p[i]===a)t.s+=sign})}
+const tr=teams($("teams"),S,persist,render);
+$("picks").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const key=Q()[S.order[S.i]];(S.pick[key]??={})[b.dataset.t]=b.dataset.v;persist();render()});
+$("rev").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const key=Q()[S.order[S.i]];
+  if(S.ans[key]){score(key,-1);delete S.ans[key]}if(b.dataset.a){S.ans[key]=b.dataset.a;score(key,1)}persist();tr();render()});
+$("prev").addEventListener("click",()=>{S.i--;persist();render()});
+$("next").addEventListener("click",()=>{S.i++;persist();render()});
+$("shuf").addEventListener("click",()=>{S.order=shuffle(S.order);S.i=0;persist();render()});
+$("mIn").value=S.m;$("dIn").value=S.d;$("qs").value=S.qs;
+$("mIn").addEventListener("input",e=>{S.m=e.target.value||"Mom";persist();render()});
+$("dIn").addEventListener("input",e=>{S.d=e.target.value||"Dad";persist();render()});
+$("qs").addEventListener("input",e=>{S.qs=e.target.value;persist();render()});
+render();
+}
+</script>
+</body>
+</html>

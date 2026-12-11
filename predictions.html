@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby predictions</title>
+<meta name="claude:search" content="Baby shower prediction board where guests guess the baby's birthday, time of birth, weight, length and hair. After the birth, enter the real details and the page names the closest guess in each category.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,36px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form .wide{grid-column:1/-1}
+.stage .field input,.stage .field select{background:#fff;color:#14203d;border:0}
+.wt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.list{display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:4px}
+.e{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 6px 10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center}
+.e b{font-size:18px}.e small{display:block;opacity:.85;font-size:15px}
+.e button{background:transparent;color:#fff;padding:0;font-size:18px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.w{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:4px;box-shadow:0 6px 16px -10px rgba(20,40,110,.5)}
+.w span{color:var(--soft);font-weight:800}.w b{font-family:Fredoka,sans-serif;font-size:24px;color:var(--tile);line-height:1.15}
+.actual{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Baby predictions</h1><p>Guests guess the big day and the baby's stats. After the birth, see who called it.</p></div>
+  <div class="acts"><button class="sec" id="reset">Clear all predictions</button></div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage grid2">
+  <div>
+    <h2 style="margin:0 0 12px;font-size:clamp(22px,2.6vw,28px)">Make your prediction</h2>
+    <div class="form">
+      <label class="field wide">Your name<input id="nm" autocomplete="off"></label>
+      <label class="field">Birthday<input id="dt" type="date"></label>
+      <label class="field">Time of birth<input id="tm" type="time"></label>
+      <div class="field">Weight<div class="wt"><input id="lb" type="number" min="0" max="15" inputmode="numeric" placeholder="lb" aria-label="Pounds"><input id="oz" type="number" min="0" max="15" inputmode="numeric" placeholder="oz" aria-label="Ounces"></div></div>
+      <label class="field">Length (inches)<input id="ln" type="number" min="10" max="26" step="0.5" inputmode="decimal"></label>
+      <label class="field wide">Hair<select id="hr"><option value="">Choose one</option><option>Bald as an egg</option><option>A little fuzz</option><option>A full head of hair</option></select></label>
+      <button class="pri wide" id="add">Save my prediction</button>
+    </div>
+    <p class="note" id="msg" style="margin-top:10px"></p>
+  </div>
+  <div>
+    <h2 style="margin:0 0 12px;font-size:clamp(22px,2.6vw,28px)" id="lh">Predictions</h2>
+    <div class="list" id="list"></div>
+  </div>
+</div></div></main>
+
+<section class="band sect"><div class="wrap">
+  <h2>The baby is here!</h2>
+  <p class="note" style="margin:-6px 0 12px">Fill this in after the birth to find the winners. Predictions stay saved in this browser until then.</p>
+  <div class="actual">
+    <label class="field">Birthday<input class="inp" id="aDt" type="date"></label>
+    <label class="field">Time of birth<input class="inp" id="aTm" type="time"></label>
+    <label class="field">Pounds<input class="inp" id="aLb" type="number" min="0" inputmode="numeric"></label>
+    <label class="field">Ounces<input class="inp" id="aOz" type="number" min="0" max="15" inputmode="numeric"></label>
+    <label class="field">Length (inches)<input class="inp" id="aLn" type="number" step="0.5" inputmode="decimal"></label>
+    <label class="field">Hair<select class="inp" id="aHr"><option value="">Choose one</option><option>Bald as an egg</option><option>A little fuzz</option><option>A full head of hair</option></select></label>
+  </div>
+  <div class="res" id="res"></div>
+</div></section>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Leave this open on a tablet or laptop as guests arrive, and let each guest add their own guesses.</li>
+    <li>Keep the page saved on that same device until the baby arrives.</li>
+    <li>Enter the real details here and send the winners a little prize.</li>
+  </ol>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,arm}=G,K="predictions-v1";
+const S=load(K,{list:[],a:{}});
+const persist=()=>save(K,S);
+const day=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
+const mins=s=>{if(!s)return null;const[h,m]=s.split(":").map(Number);return h*60+m};
+const fDate=s=>{if(!s)return"";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})};
+const fTime=s=>{if(!s)return"";const[h,m]=s.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
+const oz=(l,o)=>l===""&&o===""?null:(+l||0)*16+(+o||0);
+const fW=t=>t==null?"":`${Math.floor(t/16)} lb ${t%16} oz`;
+function render(){
+  $("lh").textContent=`Predictions (${S.list.length})`;
+  $("list").innerHTML=S.list.length?S.list.map((p,i)=>`<div class="e"><div><b>${esc(p.n)}</b><small>${[fDate(p.dt),fTime(p.tm),fW(p.w),p.ln?p.ln+" in":"",p.hr].filter(Boolean).map(esc).join(" · ")}</small></div><button data-x="${i}" aria-label="Remove ${esc(p.n)}">✕</button></div>`).join(""):`<p class="note">No predictions yet. Be the first!</p>`;
+  const a=S.a,cats=[
+    ["Birthday",p=>p.dt&&a.dt?Math.abs(day(p.dt)-day(a.dt)):null,d=>d===0?"Exact day!":d+" day"+(d>1?"s":"")+" off"],
+    ["Time of birth",p=>p.tm&&a.tm?(x=>Math.min(x,1440-x))(Math.abs(mins(p.tm)-mins(a.tm))):null,d=>d===0?"To the minute!":(d>=60?Math.floor(d/60)+" h ":"")+(d%60?d%60+" min":"")+" off"],
+    ["Weight",p=>p.w!=null&&a.w!=null?Math.abs(p.w-a.w):null,d=>d===0?"Exactly right!":d+" oz off"],
+    ["Length",p=>p.ln&&a.ln?Math.abs(p.ln-a.ln):null,d=>d===0?"Exactly right!":d+" in off"],
+    ["Hair",p=>p.hr&&a.hr?(p.hr===a.hr?0:null):null,()=>"Called it"]];
+  const any=a.dt||a.tm||a.w!=null||a.ln||a.hr;
+  $("res").innerHTML=!any?"":cats.map(([t,f,lab])=>{const sc=S.list.map(p=>({p,d:f(p)})).filter(x=>x.d!=null);if(!sc.length)return`<div class="w"><span>${t}</span><b>No winner yet</b></div>`;
+    const best=Math.min(...sc.map(x=>x.d));const win=sc.filter(x=>x.d===best).map(x=>esc(x.p.n));
+    return`<div class="w"><span>${t}</span><b>${win.join(" & ")}</b><small>${lab(best)}</small></div>`}).join("");
+}
+function add(){const n=$("nm").value.trim();if(!n){$("nm").focus();$("msg").textContent="Add your name first.";return}
+  S.list.push({n,dt:$("dt").value,tm:$("tm").value,w:oz($("lb").value,$("oz").value),ln:$("ln").value?+$("ln").value:"",hr:$("hr").value});
+  ["nm","dt","tm","lb","oz","ln","hr"].forEach(id=>$(id).value="");persist();$("msg").textContent=`Thanks, ${n}! Pass it to the next guest.`;render();$("nm").focus()}
+$("add").addEventListener("click",add);
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(b){S.list.splice(+b.dataset.x,1);persist();render()}});
+const A=()=>{S.a={dt:$("aDt").value,tm:$("aTm").value,w:oz($("aLb").value,$("aOz").value),ln:$("aLn").value?+$("aLn").value:"",hr:$("aHr").value};persist();render()};
+["aDt","aTm","aLb","aOz","aLn","aHr"].forEach(id=>$(id).addEventListener("input",A));
+{const a=S.a;$("aDt").value=a.dt||"";$("aTm").value=a.tm||"";if(a.w!=null){$("aLb").value=Math.floor(a.w/16);$("aOz").value=a.w%16}$("aLn").value=a.ln||"";$("aHr").value=a.hr||""}
+arm($("reset"),()=>{S.list=[];S.a={};["aDt","aTm","aLb","aOz","aLn","aHr"].forEach(id=>$(id).value="");persist();render()},"Click again to delete every prediction");
+render();
+}
+</script>
+</body>
+</html>

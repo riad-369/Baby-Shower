@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the belly size</title>
+<meta name="claude:search" content="Baby shower game where guests guess the size of the mom-to-be's belly using toilet paper squares, ribbon or string. The host logs each guess, enters the real measurement and the page ranks everyone by how close they got.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,3vw,36px)}
+@media(max-width:780px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.belly{display:grid;place-items:center}
+.belly svg{width:min(100%,340px);height:auto}
+.add{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+@media(max-width:520px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add button{grid-column:1/-1}}
+.stage .field input,.stage .field select{background:#fff;color:#14203d;border:0}
+.list{display:grid;gap:8px;margin-top:14px}
+.g{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto 44px;gap:10px;align-items:center;background:rgba(255,255,255,.1);border-radius:14px;padding:6px 6px 6px 14px}
+.g.win{background:var(--mint);color:#08321d}
+.g .k{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px}
+.g .v{font-weight:800;text-align:right}
+.g .d{display:block;font-weight:600;font-size:14px;opacity:.85}
+.g button{background:transparent;color:inherit;padding:0;font-size:18px}
+.real{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:18px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Guess the belly size</h1><p>Every guest guesses how far around the bump is. Closest guess wins.</p></div>
+  <div class="acts">
+    <select id="unit" aria-label="Measuring with">
+      <option value="squares">Toilet paper squares</option><option value="in">Inches of ribbon or string</option><option value="cm">Centimetres of ribbon or string</option>
+    </select>
+    <button class="sec" id="reset">Clear all guesses</button>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage grid2">
+  <div class="belly">
+    <svg viewBox="0 0 320 300" aria-hidden="true">
+      <ellipse cx="160" cy="286" rx="110" ry="10" fill="rgba(0,0,40,.25)"/>
+      <circle cx="160" cy="150" r="128" fill="#ffd0e1"/>
+      <path d="M160 22 A128 128 0 0 1 160 278 A110 128 0 0 0 160 22Z" fill="#f5a9c4"/>
+      <ellipse cx="112" cy="96" rx="34" ry="20" fill="#fff" opacity=".45" transform="rotate(-30 112 96)"/>
+      <path d="M152 168 q8 10 16 0" stroke="#c2185b" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M34 186 C 90 214 230 214 286 186 L 286 158 C 230 186 90 186 34 158 Z" fill="#ffd66b"/>
+      <g stroke="#3a2a00" stroke-width="3"><line x1="50" y1="174" x2="50" y2="180"/><line x1="70" y1="178" x2="70" y2="188"/><line x1="90" y1="181" x2="90" y2="187"/><line x1="110" y1="183" x2="110" y2="193"/><line x1="130" y1="185" x2="130" y2="191"/><line x1="150" y1="186" x2="150" y2="196"/><line x1="170" y1="186" x2="170" y2="192"/><line x1="190" y1="185" x2="190" y2="195"/><line x1="210" y1="183" x2="210" y2="189"/><line x1="230" y1="181" x2="230" y2="191"/><line x1="250" y1="178" x2="250" y2="184"/><line x1="270" y1="174" x2="270" y2="184"/></g>
+      <path d="M150 112 c-10-14-30-4-20 10l20 18 20-18c10-14-10-24-20-10z" fill="#ff8db4"/>
+      <text x="292" y="150" font-family="Fredoka, sans-serif" font-weight="700" font-size="40" fill="#ffd66b">?</text>
+    </svg>
+  </div>
+  <div>
+    <div class="add">
+      <label class="field">Guest name<input id="nm" autocomplete="off"></label>
+      <label class="field"><span id="ulab">Squares</span><input id="gv" type="number" inputmode="decimal" min="0" step="0.5"></label>
+      <button class="pri" id="addBtn">Add guess</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="real">
+      <label class="field">Real measurement<input id="real" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Measure the bump, then type it here"></label>
+      <button class="pri" id="revBtn">Reveal winner</button>
+    </div>
+    <p class="note" id="msg" style="margin-top:10px"></p>
+  </div>
+</div></div></main>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li><b>Toilet paper:</b> pass a roll around. Each guest tears off the number of squares they think will wrap around the bump, then the host counts and types it in.</li>
+    <li><b>Ribbon or string:</b> each guest cuts a length they think fits, writes their name on a sticky note on it, and the host measures it.</li>
+    <li>Measure the bump at its widest point with the same roll, ribbon or tape and type in the real size.</li>
+    <li>Press Reveal: the closest guess wins, over or under. Bonus fun: let each guest try their strip on the bump.</li>
+  </ol>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,arm}=G,K="belly-v1";
+const S=load(K,{unit:"squares",list:[],real:"",shown:false});
+const persist=()=>save(K,S);
+const U={squares:["Squares"," squares"],in:["Inches",'"'],cm:["Centimetres"," cm"]};
+const fmt=v=>(+v).toLocaleString()+U[S.unit][1];
+function render(){
+  $("unit").value=S.unit;$("ulab").textContent=U[S.unit][0];
+  let L=S.list.map((g,i)=>({...g,i,d:S.real!==""?Math.abs(g.v-S.real):null}));
+  const show=S.shown&&S.real!=="";
+  if(show)L.sort((a,b)=>a.d-b.d);
+  const best=show&&L.length?L[0].d:null;
+  $("list").innerHTML=L.length?L.map((g,k)=>`<div class="g${show&&g.d===best?" win":""}"><span class="k">${show?k+1:"•"}</span><span>${esc(g.n)}${show?`<span class="d">${g.d===0?"Spot on!":(g.v>S.real?fmt(g.d)+" too big":fmt(g.d)+" too small")}</span>`:""}</span><span class="v">${fmt(g.v)}</span><button data-del="${g.i}" aria-label="Remove ${esc(g.n)}">✕</button></div>`).join(""):`<p class="note">No guesses yet. Add each guest's guess above as you go.</p>`;
+  $("revBtn").textContent=show?"Hide results":"Reveal winner";
+  $("msg").textContent=show&&L.length?`Winner: ${L.filter(g=>g.d===best).map(g=>g.n).join(" and ")}! The bump measured ${fmt(S.real)}.`:`${S.list.length} guess${S.list.length===1?"":"es"} so far.`;
+}
+function add(){const n=$("nm").value.trim(),v=$("gv").value;if(!n||v===""){(!n?$("nm"):$("gv")).focus();return}
+  S.list.push({n,v:+v});persist();$("nm").value="";$("gv").value="";$("nm").focus();render()}
+$("addBtn").addEventListener("click",add);
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("gv").focus()}});
+$("gv").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add()}});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){S.list.splice(+b.dataset.del,1);persist();render()}});
+$("real").addEventListener("input",e=>{S.real=e.target.value===""?"":+e.target.value;persist();render()});
+$("revBtn").addEventListener("click",()=>{if(S.real===""&&!S.shown){$("real").focus();return}S.shown=!S.shown;persist();render()});
+$("unit").addEventListener("change",e=>{S.unit=e.target.value;persist();render()});
+arm($("reset"),()=>{S.list=[];S.real="";S.shown=false;persist();render()});
+$("real").value=S.real;render();
+}
+</script>
+</body>
+</html>

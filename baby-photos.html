@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the baby</title>
+<meta name="claude:search" content="Baby shower game board for guessing which guest is in each baby photo. The host adds the baby pictures guests sent, each gets a number on a photo wall, guests write their guesses, then names are revealed one by one.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:clamp(10px,1.6vw,18px)}
+.card{background:#fff;color:#14203d;border-radius:16px;padding:10px 10px 12px;display:grid;gap:8px;transform:rotate(var(--r));box-shadow:0 10px 20px -12px rgba(0,0,40,.7)}
+.ph{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#e8eef7}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.num{position:absolute;left:8px;top:8px;background:var(--pink);color:#2a0f22;font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;min-width:40px;height:40px;border-radius:999px;display:grid;place-items:center;padding:0 10px}
+.nm{font-family:Fredoka,sans-serif;font-weight:700;font-size:20px;text-align:center;min-height:44px;display:grid;place-items:center}
+.card button{background:#eaf1fb;color:#14203d}
+.card input{border:2px solid #c9d8ef;border-radius:10px;min-height:44px;padding:0 10px;width:100%;color:#14203d;background:#fff}
+.tools{display:flex;gap:6px}.tools button{flex:1;padding:0 8px}
+.empty{border:3px dashed rgba(255,255,255,.5);border-radius:20px;padding:clamp(28px,6vw,64px);text-align:center;display:grid;gap:14px;justify-items:center}
+.empty svg{width:120px;height:auto}
+.bar2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Guess the baby</h1><p>Ask guests to send a baby photo before the shower. Put them up here and everyone guesses who's who.</p></div>
+  <div class="acts">
+    <label class="file pri">Add photos<input type="file" id="files" accept="image/*" multiple></label>
+    <button class="sec" id="modeBtn">Host setup</button>
+    <button class="sec" id="clear">Remove all photos</button>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage">
+  <div class="bar2">
+    <span class="pill" id="count"></span>
+    <div class="row"><button class="gh" id="shuf">Shuffle numbers</button><button class="gh" id="hideAll">Hide all names</button><button class="gh" id="showAll">Reveal all</button></div>
+  </div>
+  <div id="wall"></div>
+  <p class="note" id="msg" style="margin-top:14px"></p>
+</div></div></main>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Before the shower, collect a baby photo from each guest (and the parents-to-be). Add them here on the laptop you'll use at the party.</li>
+    <li>Open Host setup and type whose photo each one is. Names stay hidden until you reveal them.</li>
+    <li>Leave the wall up as guests arrive. Everyone writes the numbers 1 to N on paper with their guess for each.</li>
+    <li>Reveal the names one at a time. Most correct guesses wins.</li>
+  </ol>
+  <p class="note" style="margin-top:10px">Photos are kept only in this browser on this device. Nothing is uploaded anywhere.</p>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,arm,shuffle}=G,K="baby-photos-v1";
+const P=load(K,{setup:true,rev:{},order:[]});
+const persist=()=>save(K,P);
+let photos=[],urls={},db=null;
+
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("baby-photos",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});
+  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function tx(mode,fn){return new Promise(res=>{if(!db){res(null);return}try{const t=db.transaction("p",mode),s=t.objectStore("p");const out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+const put=p=>tx("readwrite",s=>s.put(p));
+const del=id=>tx("readwrite",s=>s.delete(id));
+
+async function shrink(file){
+  try{const bm=await createImageBitmap(file);const m=900/Math.max(bm.width,bm.height),k=Math.min(1,m);
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.86));
+  }catch(e){return file}
+}
+function ordered(){const ids=photos.map(p=>p.id);P.order=P.order.filter(id=>ids.includes(id));ids.forEach(id=>{if(!P.order.includes(id))P.order.push(id)});return P.order.map(id=>photos.find(p=>p.id===id))}
+function render(){
+  const L=ordered();
+  $("count").textContent=L.length?`${L.length} baby photo${L.length>1?"s":""}`:"No photos yet";
+  $("modeBtn").textContent=P.setup?"Done, start the game":"Host setup";
+  $("wall").className=L.length?"wall":"";
+  if(!L.length){$("wall").innerHTML=`<div class="empty"><svg viewBox="0 0 120 100" aria-hidden="true"><rect x="8" y="14" width="104" height="78" rx="12" fill="#fff"/><circle cx="60" cy="50" r="22" fill="#ffd0e1"/><circle cx="52" cy="48" r="3" fill="#14203d"/><circle cx="68" cy="48" r="3" fill="#14203d"/><path d="M52 58 Q60 64 68 58" stroke="#14203d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 32 Q60 20 66 30" stroke="#6b4a3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg><p class="big" style="font-size:clamp(24px,3.4vw,36px)">Add the baby photos guests sent you</p><label class="file pri">Choose photos<input type="file" id="files2" accept="image/*" multiple></label></div>`;$("files2").addEventListener("change",onFiles);}
+  else $("wall").innerHTML=L.map((p,k)=>`<div class="card" style="--r:${(k%3-1)*1.2}deg">
+    <div class="ph"><img src="${urls[p.id]}" alt="Baby photo ${k+1}"><span class="num">${k+1}</span></div>
+    ${P.setup?`<input data-n="${p.id}" value="${esc(p.name)}" placeholder="Whose photo is this?" aria-label="Name for photo ${k+1}"><div class="tools"><button data-up="${p.id}" aria-label="Move earlier">Earlier</button><button data-x="${p.id}">Remove</button></div>`
+      :(P.rev[p.id]?`<div class="nm">${esc(p.name||"No name entered")}</div>`:`<button data-rev="${p.id}">Reveal</button>`)}</div>`).join("");
+  const miss=L.filter(p=>!p.name).length;
+  $("msg").textContent=!L.length?"":P.setup?(miss?`${miss} photo${miss>1?"s":""} still need a name.`:"All photos have names. Press Done when you're ready."):"Tap Reveal under a photo to show whose it is.";
+  ["shuf","hideAll","showAll"].forEach(id=>$(id).hidden=!L.length);
+}
+async function onFiles(e){
+  const fs=[...e.target.files];e.target.value="";
+  for(const f of fs){const blob=await shrink(f);const p={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),name:"",blob};
+    photos.push(p);urls[p.id]=URL.createObjectURL(blob);await put(p)}
+  P.setup=true;persist();render();
+  if(!db)$("msg").textContent="This browser won't keep the photos after a refresh, so add them on the day.";
+}
+$("files").addEventListener("change",onFiles);
+$("wall").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.rev){P.rev[d.rev]=1;persist();render()}
+  if(d.x){await del(d.x);URL.revokeObjectURL(urls[d.x]);photos=photos.filter(p=>p.id!==d.x);persist();render()}
+  if(d.up){const i=P.order.indexOf(d.up);if(i>0){[P.order[i-1],P.order[i]]=[P.order[i],P.order[i-1]];persist();render()}}
+});
+$("wall").addEventListener("input",e=>{const id=e.target.dataset.n;if(!id)return;const p=photos.find(p=>p.id===id);p.name=e.target.value;put(p);const miss=photos.filter(p=>!p.name).length;$("msg").textContent=miss?`${miss} photo${miss>1?"s":""} still need a name.`:"All photos have names. Press Done when you're ready."});
+$("modeBtn").addEventListener("click",()=>{P.setup=!P.setup;persist();render()});
+$("shuf").addEventListener("click",()=>{P.order=shuffle(ordered().map(p=>p.id));P.rev={};persist();render()});
+$("hideAll").addEventListener("click",()=>{P.rev={};persist();render()});
+$("showAll").addEventListener("click",()=>{photos.forEach(p=>P.rev[p.id]=1);persist();render()});
+arm($("clear"),async()=>{for(const p of photos){await del(p.id);URL.revokeObjectURL(urls[p.id])}photos=[];P.order=[];P.rev={};persist();render()},"Click again to remove all");
+
+(async()=>{render();db=await openDB();
+  const all=await tx("readonly",s=>s.getAll());
+  if(all&&all.length){photos=all;all.forEach(p=>urls[p.id]=URL.createObjectURL(p.blob))}
+  render()})();
+}
+</script>
+</body>
+</html>

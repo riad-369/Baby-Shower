@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby word scramble</title>
+<meta name="claude:search" content="Baby shower word scramble game. Mixed-up letter tiles spell baby words like bottle, stroller and lullaby; teams race the timer to unscramble them, with hints, answer reveals and a scoreboard.">
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.timer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timer select{background:rgba(255,255,255,.16);color:#fff;font-size:16px}.timer option{color:#14203d}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1vw,12px);margin:26px 0 18px}
+.tiles span{width:clamp(44px,7vw,78px);aspect-ratio:1;display:grid;place-items:center;border-radius:14px;font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(26px,4.4vw,48px);color:#14203d;background:#fff;box-shadow:0 6px 0 #c9d8ef;text-transform:uppercase}
+.tiles span:nth-child(3n+1){background:#ffd0e1;box-shadow:0 6px 0 #f5a9c4}
+.tiles span:nth-child(3n+2){background:#fff3c4;box-shadow:0 6px 0 #ffd66b}
+.tiles .gap{background:transparent!important;box-shadow:none!important;width:clamp(12px,2vw,24px)}
+.out{text-align:center;min-height:clamp(64px,8vw,96px);display:grid;place-items:center;gap:4px}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.award{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.sheet div{background:var(--card);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.sheet b{font-family:Fredoka,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--tile)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Baby word scramble</h1><p>Unscramble the baby word before time runs out.</p></div>
+  <div class="acts"><button class="sec" id="mix">New scrambles</button></div>
+</div></header>
+
+<main class="band"><div class="wrap"><div class="stage">
+  <div class="top">
+    <span class="pill" id="count"></span>
+    <div class="timer"><span class="clock" id="clock"></span><button class="gh" id="tBtn"></button>
+      <select id="secs" aria-label="Timer length"><option value="20">20 s</option><option value="30" selected>30 s</option><option value="45">45 s</option></select></div>
+  </div>
+  <div class="bar" style="margin-top:12px"><i id="bar"></i></div>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+  <div class="out" id="out"></div>
+  <div class="ctl"><button class="gh" id="prev">Previous</button><button class="gh" id="hint">Hint</button><button class="pri" id="rev">Reveal</button><button class="gh" id="next">Next word</button></div>
+  <div class="award" id="award"></div>
+</div></div></main>
+
+<section class="band sect"><div class="wrap"><h2>Scoreboard</h2><div id="teams"></div></div></section>
+
+<section class="band sect"><div class="wrap">
+  <details><summary>All scrambles (for a pen-and-paper round)</summary>
+    <p class="note" style="margin:8px 0 12px">Show this list and give guests three minutes to unscramble as many as they can.</p>
+    <div class="sheet" id="sheet"></div>
+    <button class="sec" id="sheetAns" style="margin-top:12px">Show answers</button>
+  </details>
+</div></section>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Start the timer. Teams shout the word as soon as they've worked it out.</li>
+    <li>The first correct team gets the point. A hint shows the first letter.</li>
+    <li>The words get longer as you go.</li>
+  </ol>
+</div></section>
+
+<script src="common.js"></script>
+<script>
+{
+const {$,esc,load,save,shuffle,teams,defTeams,timer}=G,K="scramble-v1";
+const W=["bib","crib","burp","wipes","diaper","rattle","bottle","cradle","onesie","nursery","blanket","lullaby","stroller","teether","booties","cuddle","newborn","toddler","pacifier","bassinet","formula","swaddle","high chair","car seat","rocking chair"].sort((a,b)=>a.length-b.length);
+function mix(w){const parts=w.split(" ");let s;do{s=parts.map(p=>shuffle([...p]).join("")).join(" ")}while(s===w&&w.length>2);return s}
+const S=load(K,null)||{s:W.map(mix),i:0,teams:defTeams(),rev:{},hint:{},got:{}};
+if(S.s.length!==W.length){S.s=W.map(mix);S.i=0;S.rev={};S.hint={};S.got={}}
+let showAns=false;
+const persist=()=>save(K,S);
+const T=timer({clock:$("clock"),bar:$("bar"),btn:$("tBtn"),sel:$("secs")},()=>{if(!S.rev[S.i])$("out").innerHTML=`<p class="ans" style="color:var(--sun)">Time's up!</p>`});
+function render(){
+  const i=S.i,w=W[i],rv=S.rev[i];
+  $("count").textContent=`Word ${i+1} of ${W.length}`;
+  $("tiles").innerHTML=[...S.s[i]].map(c=>c===" "?`<span class="gap"></span>`:`<span>${esc(c)}</span>`).join("");
+  $("out").innerHTML=rv?`<p class="ans">${esc(w)}</p>`:S.hint[i]?`<p class="note" style="font-size:20px">Starts with “${w[0].toUpperCase()}” · ${w.split(" ").length>1?"two words":w.length+" letters"}</p>`:"";
+  $("prev").disabled=i===0;$("next").disabled=i===W.length-1;$("hint").disabled=!!(S.hint[i]||rv);$("rev").disabled=!!rv;
+  $("award").innerHTML=rv?S.teams.map((t,k)=>`<button class="${S.got[i]===k?"gh":"ok"}" data-w="${k}">${esc(t.n)} ${S.got[i]===k?"scored":"got it +1"}</button>`).join(""):"";
+  $("sheet").innerHTML=S.s.map((s,k)=>`<div><span>${k+1}. <b>${esc(s)}</b></span><span>${showAns?esc(W[k]):""}</span></div>`).join("");
+  $("sheetAns").textContent=showAns?"Hide answers":"Show answers";
+}
+const tr=teams($("teams"),S,persist,render);
+const go=n=>{S.i=n;T.reset();persist();render()};
+$("prev").addEventListener("click",()=>go(S.i-1));
+$("next").addEventListener("click",()=>go(S.i+1));
+$("hint").addEventListener("click",()=>{S.hint[S.i]=1;persist();render()});
+$("rev").addEventListener("click",()=>{S.rev[S.i]=1;T.stop();persist();render()});
+$("mix").addEventListener("click",()=>{S.s=W.map(mix);S.i=0;S.rev={};S.hint={};S.got={};T.reset();persist();render()});
+$("sheetAns").addEventListener("click",()=>{showAns=!showAns;render()});
+$("award").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;const k=+b.dataset.w,i=S.i,g=S.got[i];
+  if(g!=null&&S.teams[g])S.teams[g].s--;if(g===k)delete S.got[i];else{S.got[i]=k;S.teams[k].s++}persist();tr();render()});
+render();
+}
+</script>
+</body>
+</html>

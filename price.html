@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(self!==top)document.documentElement.classList.add('embedded')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby price is right</title>
+<meta name="claude:search" content="A baby shower guessing game in the style of a TV pricing game show. Teams look at a product photo and guess the store price of baby essentials like diapers, formula, a car seat and a travel system, then the host reveals the price tag and the closest guess without going over wins a point. Includes a scoreboard, an editable item and price list, and a choice of scoring rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d6ebfb,#0f1a31);--ink:light-dark(#14203d,#eef4ff);--soft:light-dark(#4a5a7a,#aebbd6);--tile:light-dark(#2f5fd3,#2b51b3);--frame:light-dark(#1d3c96,#0a1430);--used:light-dark(#9fbde6,#182647);--pink:#ff8db4;--sun:#ffd66b;--card:light-dark(#ffffff,#18264a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button,select{font:inherit;font-weight:800;min-height:44px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;color:inherit}
+input{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.pri{background:var(--pink);color:#2a0f22}.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--tile)}
+.embedded .bunt{display:none}.embedded header .wrap{padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bunt{display:block;width:100%;height:46px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-block:4px 18px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:4px 0 0;color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts select{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--tile);font-size:16px}
+</style>
+<svg class="bunt" aria-hidden="true">
+  <defs><pattern id="fl" width="150" height="46" patternUnits="userSpaceOnUse">
+    <path d="M0 5 Q75 17 150 5" stroke="#8a9bc4" stroke-width="2" fill="none"/>
+    <path d="M8 8 L44 11 L25 40Z" fill="#ff8db4"/>
+    <path d="M57 11 L93 11 L75 42Z" fill="#ffffff"/>
+    <path d="M106 11 L142 8 L125 40Z" fill="#ffd66b"/>
+  </pattern></defs>
+  <rect width="100%" height="46" fill="url(#fl)"/>
+</svg>
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Baby price is right</h1>
+    <p>Guess what each baby essential costs. Closest without going over wins.</p>
+  </div>
+  <div class="acts">
+    <select id="mode" aria-label="Scoring rule">
+      <option value="under">Closest without going over</option>
+      <option value="near">Closest guess wins</option>
+    </select>
+    <button class="sec" id="resetBtn">New game</button>
+  </div>
+</div></header>
+
+<style>
+.stage{background:radial-gradient(circle at 30% 20%,#3d6fe6,var(--frame) 80%);color:#fff;border-radius:24px;padding:clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);box-shadow:0 14px 30px -12px rgba(20,40,110,.45)}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.item{display:grid;gap:14px;align-content:start}
+.pill{justify-self:start;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(16px,2vw,20px);background:var(--pink);color:#2a0f22;border-radius:999px;padding:6px 16px}
+.pic{position:relative;background:#fff;border-radius:18px;height:clamp(190px,32vh,320px);box-shadow:0 10px 24px -14px rgba(0,0,40,.6);overflow:hidden}
+.pic[hidden]{display:none}
+.pic img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;object-position:center;display:block}
+.name{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(28px,3.8vw,46px);line-height:1.08;margin:0;text-wrap:balance}
+.det{margin:0;font-size:clamp(17px,1.8vw,20px);opacity:.85}
+.tag{position:relative;justify-self:start;margin:10px 0 4px 18px;background:var(--sun);color:#3a2a00;border-radius:10px 22px 22px 10px;padding:clamp(16px,2.4vw,26px) clamp(26px,4vw,48px) clamp(16px,2.4vw,26px) clamp(44px,5vw,64px);transform:rotate(-3deg);box-shadow:0 10px 0 -2px rgba(0,0,40,.25)}
+.tag::before{content:"";position:absolute;left:-18px;top:50%;width:40px;height:40px;background:var(--sun);transform:translateY(-50%) rotate(45deg);border-radius:6px;z-index:-1}
+.tag::after{content:"";position:absolute;left:10px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#2a4bb0;box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}
+.tag small{display:block;font-weight:800;font-size:14px;opacity:.75}
+.amt{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(44px,7vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.gh{background:rgba(255,255,255,.16);color:#fff}
+.side{display:grid;gap:12px;align-content:start}
+.side h2{margin:0;font-size:clamp(20px,2.4vw,26px)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 8px 8px 14px}
+.g label{font-weight:800}
+.g .in{display:flex;align-items:center;background:#fff;border-radius:10px;padding-left:10px;color:#14203d}
+.g .in span{font-weight:800}
+.g input{border:0;background:transparent;min-height:44px;width:100%;padding:0 8px;color:#14203d}
+.g input:focus-visible{outline:none}.g .in:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+.r{background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;display:grid;gap:6px}
+.r.win{background:#7ee0a8;color:#08321d}
+.r.over{opacity:.75}
+.rt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:800}
+.rt em{font-style:normal;font-weight:600}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+.r.win .bar{background:rgba(8,50,29,.18)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--pink)}
+.r.win .bar i{background:#08321d}
+.bar b{position:absolute;top:0;bottom:0;width:3px;background:var(--sun)}
+.note{margin:0;font-size:15px;opacity:.85}
+</style>
+<main class="band"><div class="wrap">
+  <div class="stage">
+    <div class="item" aria-live="polite">
+      <span class="pill" id="count"></span>
+      <div class="pic" id="picBox"><img id="pic" alt=""></div>
+      <p class="name" id="name"></p>
+      <p class="det" id="det"></p>
+      <div class="tag"><small>Retail price</small><span class="amt" id="amt"></span></div>
+      <div class="nav">
+        <button class="gh" id="prevBtn">Previous</button>
+        <button class="gh" id="nextBtn">Next item</button>
+      </div>
+    </div>
+    <div class="side">
+      <h2 id="sideH">Enter each team's guess</h2>
+      <div id="side" class="side"></div>
+      <button class="pri" id="revealBtn">Reveal the price</button>
+      <p class="note" id="rule"></p>
+    </div>
+  </div>
+</div></main>
+
+<style>
+.scores{padding-block:28px 20px}
+.scores h2,.how h2,.edit h2{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0 0 14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.team{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:8px;box-shadow:0 6px 16px -10px rgba(20,40,110,.5)}
+.team input{font-weight:800;border:0;border-bottom:2px dashed var(--used);background:transparent;color:var(--ink);padding:6px 2px;min-height:40px;width:100%}
+.score{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(36px,4vw,48px);line-height:1;color:var(--tile)}
+.adj{display:flex;flex-wrap:wrap;gap:6px}
+.adj button{background:var(--bg);padding:0 14px}
+.adj .rm{margin-left:auto;background:transparent;color:var(--soft);font-weight:600}
+#addTeam{margin-top:12px}
+</style>
+<section class="band scores"><div class="wrap">
+  <h2>Scoreboard</h2>
+  <div class="teams" id="teams"></div>
+  <button class="sec" id="addTeam">Add a team</button>
+</div></section>
+
+<style>
+.edit{padding-block:8px 28px}
+.edit summary{cursor:pointer;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(20px,2.4vw,26px);min-height:44px;display:flex;align-items:center}
+.edit .src{color:var(--soft);margin:6px 0 14px;max-width:70ch}
+.cur{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.cur input{width:90px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 130px 44px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 120px 44px}.row .d{grid-column:1/-1;grid-row:2}}
+.edit input{border:2px solid var(--used);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;padding:0 10px;width:100%}
+.row button{background:transparent;color:var(--soft);padding:0}
+.erow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.how{padding-block:8px 48px}
+.how ol{margin:0;padding-left:1.3em;max-width:70ch;display:grid;gap:4px}
+</style>
+<section class="band edit"><div class="wrap">
+  <details id="editBox">
+    <summary>Edit items and prices</summary>
+    <p class="src">Items, photos and TT$ prices come from PriceSmart Trinidad's online baby section on 11 December 2026. Prices can change, so update any that move before the shower. Changes save in this browser.</p>
+    <div class="cur"><label for="curIn"><b>Currency symbol</b></label><input id="curIn" maxlength="4"></div>
+    <div class="rows" id="rows"></div>
+    <div class="erow">
+      <button class="sec" id="addItem">Add an item</button>
+      <button class="sec" id="defItems">Restore the original list</button>
+    </div>
+  </details>
+</div></section>
+
+<section class="band how"><div class="wrap">
+  <h2>How to play</h2>
+  <ol>
+    <li>Rename the teams. For each item, every team agrees on one guess and the host types it in.</li>
+    <li>Reveal the price. The team closest to it without going over gets a point. Ties both score.</li>
+    <li>Land within a dollar of the real price and earn a bonus point.</li>
+    <li>If every team goes over, nobody scores that round. Switch to "Closest guess wins" for a gentler game.</li>
+  </ol>
+</div></section>
+
+<script>
+{
+const DEF=[
+ ["Member's Selection hypoallergenic baby wipes","600 wipes",194.95,"wipes"],
+ ["Nestlé Nestum 5 Cereals","730 g can",52.95,"nestum5"],
+ ["Evenflo Revolve360 all-in-one car seat","Rotates for easy in and out",2299.95,"revolve"],
+ ["Pampers Cruisers diapers","Size 4, economy pack of 144",324.95,"cruisers4"],
+ ["Dolu Nuve 3-in-1 potty training toilet","For toddlers",179.95,"potty"],
+ ["Similac Advance infant formula","Powder, 12.4 oz can",99.95,"similac"],
+ ["Graco 4-in-1 bouncer and jumper","Bouncer that converts to a jumper",1199.95,"bouncer"],
+ ["Nestlé Klim 3+ powdered milk","800 g can",69.95,"klim"],
+ ["Infantino portable booster seat","Clips onto a table or sits on a chair",289.95,"booster"],
+ ["Nestlé Lactogen Junior 3","Growing-up formula with probiotics",123.95,"lactogen"],
+ ["509 Crew high chair","Folding feeding chair with tray",509.95,"highchair"],
+ ["Nestlé Nestum Wheat & Honey","730 g can",52.95,"nestumwh"],
+ ["Enfagrow Premium Toddler","Vanilla nutritional drink, 907 g",239.95,"enfagrow"],
+ ["Pampers Cruisers diapers","Size 7, economy pack of 84",324.95,"cruisers7"],
+ ["Evenflo modular travel system","Stroller plus rear-facing infant car seat",1699.95,"travel"],
+ ["Eufy S1 Pro wearable breast pump","Hands-free, worn inside the bra",2499.95,"eufy"]
+].map(([n,d,p,img])=>({n,d,p,img:"img/"+img+".jpg"}));
+const K="baby-price-v3";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S,resetArm=0;
+
+function fresh(keep,items,cur){
+  return{teams:keep?keep.map(t=>({id:t.id,n:t.n,s:0})):[{id:1,n:"Team Mom",s:0},{id:2,n:"Team Dad",s:0}],
+    nid:keep?Math.max(0,...keep.map(t=>t.id))+1:3,i:0,g:{},rev:{},aw:{},mode:S?.mode||"under",
+    items:items||DEF.map(x=>({...x})),cur:cur||"TT$",v:3};
+}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+const money=v=>{const n=Math.round(Number(v)*100)/100;return S.cur+n.toLocaleString(undefined,{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})};
+
+function results(i){
+  const p=S.items[i].p,g=S.g[i]||{};
+  const list=S.teams.filter(t=>g[t.id]!=null&&g[t.id]!=="").map(t=>{const v=+g[t.id];return{t,v,d:v-p}});
+  const ok=S.mode==="under"?list.filter(x=>x.d<=0):list;
+  const best=ok.length?Math.min(...ok.map(x=>Math.abs(x.d))):null;
+  list.forEach(x=>x.win=best!=null&&ok.includes(x)&&Math.abs(x.d)===best);
+  list.forEach(x=>x.exact=Math.abs(x.d)<1);
+  return list.sort((a,b)=>Math.abs(a.d)-Math.abs(b.d));
+}
+function award(i){
+  const r=results(i),pts={};
+  r.filter(x=>x.win).forEach(x=>{pts[x.t.id]=x.exact?2:1});
+  for(const id in pts){const t=S.teams.find(t=>t.id==id);if(t)t.s+=pts[id]}
+  S.aw[i]=pts;
+}
+function unaward(i){
+  const pts=S.aw[i]||{};
+  for(const id in pts){const t=S.teams.find(t=>t.id==id);if(t)t.s-=pts[id]}
+  delete S.aw[i];
+}
+
+function stage(){
+  const N=S.items.length;
+  if(!N){$("name").textContent="Add some items below to play";$("det").textContent="";$("amt").textContent="?";$("count").textContent="No items";$("side").innerHTML="";return}
+  if(S.i>=N)S.i=N-1;
+  const i=S.i,it=S.items[i],rv=!!S.rev[i];
+  $("count").textContent="Item "+(i+1)+" of "+N;
+  $("name").textContent=it.n;
+  $("picBox").hidden=!it.img;
+  if(it.img){$("pic").src=it.img;$("pic").alt=it.n}else $("pic").removeAttribute("src");
+  $("det").textContent=it.d;
+  $("amt").textContent=rv?money(it.p):S.cur+" ???";
+  $("prevBtn").disabled=i===0;$("nextBtn").disabled=i===N-1;
+  $("revealBtn").textContent=rv?"Hide the price and undo points":"Reveal the price";
+  $("rule").textContent=S.mode==="under"?"Closest without going over wins. Within a dollar earns a bonus point.":"Closest guess wins, over or under. Within a dollar earns a bonus point.";
+  $("sideH").textContent=rv?"Results":"Enter each team's guess";
+  const g=S.g[i]||{};
+  if(!rv){
+    $("side").innerHTML=S.teams.map(t=>`<div class="g"><label for="gu${t.id}">${esc(t.n)}</label><div class="in"><span>${esc(S.cur)}</span><input id="gu${t.id}" data-t="${t.id}" type="number" inputmode="decimal" min="0" step="0.01" value="${g[t.id]??""}" placeholder="Guess"></div></div>`).join("");
+  }else{
+    const r=results(i),max=Math.max(it.p,...r.map(x=>x.v))*1.08||1;
+    const none=!r.some(x=>x.win);
+    $("side").innerHTML=(r.length?r.map(x=>`<div class="r${x.win?" win":""}${S.mode==="under"&&x.d>0?" over":""}">
+      <div class="rt"><span>${esc(x.t.n)}${x.win?(x.exact?" wins with a bonus! +2":" wins +1"):""}</span><em>${money(x.v)} · ${Math.abs(x.d)<0.005?"spot on":(x.d>0?money(x.d)+" over":money(-x.d)+" under")}</em></div>
+      <div class="bar"><i style="width:${Math.min(100,x.v/max*100)}%"></i><b style="left:${it.p/max*100}%"></b></div></div>`).join(""):`<p class="note">No guesses were entered for this item.</p>`)+
+      (none&&r.length?`<p class="note">Every team went over, so nobody scores this round.</p>`:"")+
+      (r.length?`<p class="note">The yellow line marks the real price.</p>`:"");
+  }
+}
+function teams(){
+  $("teams").innerHTML=S.teams.map(t=>`<div class="team">
+    <input id="tn${t.id}" data-n="${t.id}" value="${esc(t.n)}" aria-label="Team name">
+    <b class="score">${t.s}</b>
+    <div class="adj"><button data-adj="-1" data-t="${t.id}">−1</button><button data-adj="1" data-t="${t.id}">+1</button>${S.teams.length>1?`<button class="rm" data-rm="${t.id}">Remove</button>`:""}</div>
+  </div>`).join("");
+  $("addTeam").hidden=S.teams.length>=6;
+}
+function rows(){
+  $("curIn").value=S.cur;
+  $("rows").innerHTML=S.items.map((it,k)=>`<div class="row">
+    <input data-k="${k}" data-f="n" value="${esc(it.n)}" aria-label="Item ${k+1} name">
+    <input class="d" data-k="${k}" data-f="d" value="${esc(it.d)}" aria-label="Item ${k+1} details">
+    <input data-k="${k}" data-f="p" type="number" inputmode="decimal" min="0" step="0.01" value="${it.p}" aria-label="Item ${k+1} price">
+    <button data-del="${k}" aria-label="Remove item ${k+1}">✕</button></div>`).join("");
+}
+function render(){stage();teams();rows();$("mode").value=S.mode}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button");if(!el)return;
+  if(el.dataset.adj){const t=S.teams.find(t=>t.id==el.dataset.t);t.s+=+el.dataset.adj;save();teams();return}
+  if(el.dataset.rm){const id=+el.dataset.rm;S.teams=S.teams.filter(t=>t.id!==id);for(const i in S.aw)delete S.aw[i][id];save();teams();stage();return}
+  if(el.dataset.del){const k=+el.dataset.del;
+    for(const i in S.rev)if(+i===k)unaward(k);
+    const sh=o=>{const n={};for(const i in o){if(+i<k)n[i]=o[i];else if(+i>k)n[i-1]=o[i]}return n};
+    S.items.splice(k,1);S.g=sh(S.g);S.rev=sh(S.rev);S.aw=sh(S.aw);save();rows();stage();teams();return}
+  switch(el.id){
+    case "prevBtn":S.i--;save();stage();break;
+    case "nextBtn":S.i++;save();stage();break;
+    case "revealBtn":{const i=S.i;if(S.rev[i]){unaward(i);delete S.rev[i]}else{S.rev[i]=1;award(i)}save();stage();teams();break}
+    case "addTeam":{S.teams.push({id:S.nid++,n:"Team "+(S.teams.length+1),s:0});save();teams();stage();break}
+    case "addItem":S.items.push({n:"New item",d:"",p:10});save();rows();stage();break;
+    case "defItems":
+      if(el.dataset.arm){delete el.dataset.arm;el.textContent="Restore the original list";S=fresh(S.teams,null,S.cur);save();render()}
+      else{el.dataset.arm=1;el.textContent="Click again: this resets the game too";setTimeout(()=>{delete el.dataset.arm;el.textContent="Restore the original list"},3000)}
+      break;
+    case "resetBtn":
+      if(resetArm){clearTimeout(resetArm);resetArm=0;el.textContent="New game";S=fresh(S.teams,S.items,S.cur);save();render()}
+      else{el.textContent="Click again to reset";resetArm=setTimeout(()=>{resetArm=0;el.textContent="New game"},3000)}
+  }
+});
+document.addEventListener("input",e=>{
+  const d=e.target.dataset;
+  if(d.t&&e.target.type==="number"){(S.g[S.i]??={})[d.t]=e.target.value;save()}
+  else if(d.n){const t=S.teams.find(t=>t.id==d.n);t.n=e.target.value;save();stage()}
+  else if(d.k!=null){const k=+d.k,it=S.items[k];it[d.f]=d.f==="p"?Math.max(0,+e.target.value||0):e.target.value;
+    if(d.f==="p"&&S.rev[k]){unaward(k);award(k);teams()}
+    save();if(k===S.i)stage()}
+  else if(e.target.id==="curIn"){S.cur=e.target.value;save();stage()}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.dataset.t){const ins=[...document.querySelectorAll("#side input")],n=ins.indexOf(e.target);if(n<ins.length-1)ins[n+1].focus();else $("revealBtn").focus();e.preventDefault()}
+});
+$("mode").addEventListener("change",e=>{S.mode=e.target.value;for(const i in S.rev){unaward(+i);award(+i)}save();stage();teams()});
+
+function start(d){
+  S=null;
+  let s=d&&d.v===3&&d.teams?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(K))}catch(e){s=null}}
+  if(s&&s.v===3&&Array.isArray(s.teams)&&Array.isArray(s.items))S=s;
+  else{let old=d&&Array.isArray(d.teams)?d:null;try{old=old||JSON.parse(localStorage.getItem("baby-price-v2"))||JSON.parse(localStorage.getItem("baby-price-v1"))||JSON.parse(localStorage.getItem("baby-emoji-v2"))}catch(e){}
+    S=fresh(null);if(old&&Array.isArray(old.teams))S.teams=old.teams.map((t,k)=>({id:k+1,n:t.n,s:0})),S.nid=S.teams.length+1}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

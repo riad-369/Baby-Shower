@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baby shower games</title>
+<meta name="claude:search" content="Welcome page and game menu for Keith and Anushka's baby shower, in soft watercolor pinks and blues with an elephant in a hot-air balloon. Opens ten party games such as Baby Jeopardy, emoji guessing, price is right with PriceSmart prices, charades, belly size, guess the baby photos, don't say baby, word scramble, predictions and mommy or daddy, plus a thank-you card screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--cream:#fdfaf5;--ink:#3b4458;--soft:#6b7488;--pink:#f3b9c9;--rose:#e88aa6;--blue:#bcd6ee;--sky:#8fb6dc;--gold:#d2ae55;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 Quicksand,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:700;min-height:44px;border:0;border-radius:999px;padding:0 22px;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.btn{background:var(--ink);color:#fff}.btn2{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--pink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,3vw,40px);align-items:center;min-height:min(92vh,760px);padding-block:clamp(20px,4vw,48px)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;text-align:center}}
+.art{justify-self:center;width:min(100%,430px)}
+@media(max-width:760px){.art{width:min(70%,280px)}}
+.art img{width:100%;height:auto;display:block;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.words{display:grid;gap:4px;justify-items:start;position:relative}
+@media(max-width:760px){.words{justify-items:center}}
+.script{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(76px,11vw,150px);line-height:.95;margin:0;color:#1d2230}
+.to{font-size:clamp(20px,2.2vw,28px);letter-spacing:.14em;margin:6px 0 0;color:var(--ink)}
+.names{font-size:clamp(32px,4.4vw,56px);font-weight:500;letter-spacing:.08em;line-height:1.15;margin:0}
+.event{font-size:clamp(24px,2.8vw,36px);font-weight:500;letter-spacing:.12em;margin:0}
+.hearts{position:absolute;right:4%;top:-6%;width:clamp(50px,6vw,80px)}
+.spark{position:absolute;right:0;bottom:8%;width:clamp(50px,6vw,80px)}
+@media(max-width:760px){.hearts,.spark{display:none}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+@media(max-width:760px){.cta{justify-content:center}}
+</style>
+<header class="band"><div class="wrap hero">
+  <div class="art"><img src="img/elephant.jpg" alt="Watercolor baby elephant waving from a hot-air balloon basket of flowers"></div>
+  <div class="words">
+    <svg class="hearts" viewBox="0 0 80 90" aria-hidden="true"><path d="M52 34c-6-10-22-6-18 8l18 16 18-16c4-14-12-18-18-8z" fill="#d2ae55"/><path d="M22 70c-4-6-14-4-11 5l11 10 11-10c3-9-7-11-11-5z" fill="#d2ae55"/></svg>
+    <p class="script">Welcome</p>
+    <p class="to">to</p>
+    <p class="names">Keith &amp; Anushka's</p>
+    <p class="event">Baby Shower</p>
+    <div class="cta"><button class="btn" id="playBtn">Let's play</button><button class="btn2" id="thanksBtn">Show the thank-you card</button></div>
+    <svg class="spark" viewBox="0 0 80 80" aria-hidden="true" stroke="#d2ae55" stroke-width="5" stroke-linecap="round"><path d="M14 10l4 12M34 6l1 14M54 14l-4 12M66 32l-12 4M68 52l-12-2"/></svg>
+  </div>
+</div></header>
+
+<style>
+.grp{padding-block:18px 26px}
+.gh2{display:flex;align-items:center;gap:12px;margin:0}
+.gh2 h2{font-size:clamp(26px,3vw,34px);font-weight:700;margin:0}
+.gh2 svg{width:22px;flex:none}
+.grp .sub{margin:2px 0 16px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{position:relative;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:22px 22px 20px;background:var(--card);border-radius:24px;color:var(--ink);text-decoration:none;box-shadow:0 10px 30px -18px rgba(59,68,88,.5);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 34px -18px rgba(59,68,88,.55)}
+.card::before{content:"";position:absolute;width:150px;height:150px;right:-46px;top:-56px;border-radius:50%;background:radial-gradient(circle at 40% 40%,var(--c) 0 45%,transparent 70%);opacity:.5}
+.card h3{position:relative;font-size:22px;font-weight:700;line-height:1.2;margin:0;padding-right:50px}
+.card p{position:relative;margin:0;color:var(--soft);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:14px;font-weight:700;border-radius:99px;padding:3px 11px;background:var(--cream);box-shadow:inset 0 0 0 1px #efe6d8}
+.card.fin{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;background:linear-gradient(100deg,#fff 40%,#fdeff3)}
+.card.fin h3{font-size:clamp(24px,2.6vw,30px)}
+.card.fin .go{grid-row:1/3;grid-column:2;font-family:"Great Vibes",cursive;font-size:clamp(34px,4vw,48px);color:var(--rose)}
+@media(max-width:560px){.card.fin{grid-template-columns:minmax(0,1fr)}.card.fin .go{display:none}}
+footer{padding-block:10px 48px;text-align:center;color:var(--soft)}
+footer .script{font-size:clamp(44px,6vw,72px);color:var(--ink)}
+</style>
+<main id="games"></main>
+<footer class="band"><div class="wrap">
+  <p class="script">Thank you</p>
+  <p style="margin:0">Tip: run the all-party games on a tablet in a corner while the main games play on the TV.</p>
+</div></footer>
+
+<style>
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--cream);z-index:5}
+#play[hidden]{display:none}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px max(16px,2vw);background:#fff;box-shadow:0 1px 0 #efe6d8}
+.pbar .t{font-family:"Great Vibes",cursive;font-size:30px;line-height:1;margin-right:auto;padding:0 6px}
+.pbar button{min-height:40px;padding:0 18px}
+.pbar select{font:inherit;font-weight:700;min-height:40px;border:0;border-radius:999px;padding:0 14px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pink);max-width:230px}
+iframe{flex:1;border:0;width:100%}
+#ty{position:fixed;inset:0;z-index:9;background:var(--cream);display:grid;place-items:center;padding:clamp(12px,3vw,40px)}
+#ty[hidden]{display:none}
+#ty img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;box-shadow:0 20px 50px -30px rgba(59,68,88,.6)}
+#ty button{position:fixed;top:14px;right:14px}
+</style>
+<div id="play" hidden>
+  <div class="pbar">
+    <button class="btn2" id="homeBtn">Welcome page</button>
+    <span class="t" id="ptitle"></span>
+    <select id="jump" aria-label="Jump to a game"></select>
+    <button class="btn2" id="prevG">Previous</button>
+    <button class="btn" id="nextG">Next game</button>
+  </div>
+  <iframe id="frame" title="Game"></iframe>
+</div>
+<div id="ty" hidden role="dialog" aria-label="Thank-you card">
+  <img src="img/thank-you.jpg" alt="Thank you for coming to Keith and Anushka's baby shower">
+  <button class="btn" id="tyClose">Close</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const GAMES=[
+ {g:"All party long",s:"Start these as guests arrive. They run quietly in the background all afternoon.",items:[
+  ["dont-say-baby","Don't say baby","Every guest wears a pin. Say the word and lose it to whoever caught you.",["Clothes pins","Everyone"],"#f3b9c9"],
+  ["baby-photos","Guess the baby","A wall of the guests' own baby photos. Write down who's who.",["Baby photos from guests","Pen and paper"],"#bcd6ee"],
+  ["predictions","Baby predictions","Guess the birthday, time, weight, length and hair.",["A tablet or laptop","Everyone"],"#f6dfa0"]]},
+ {g:"Main games",s:"Play these on the TV in teams. Four or five is plenty for one afternoon.",items:[
+  ["belly","Guess the belly size","Toilet paper or ribbon guesses around the bump.",["Toilet paper or ribbon","Everyone"],"#f3b9c9"],
+  ["jeopardy","Baby Jeopardy","Five categories of baby trivia, a Daily Double and Final Jeopardy.",["Teams"],"#bcd6ee"],
+  ["emoji","Emoji guess","Decode baby words and phrases written only in emoji.",["Teams","Timer"],"#f6dfa0"],
+  ["price","Price is right","Guess PriceSmart prices for baby gear. Closest without going over.",["Teams","TT$"],"#f3b9c9"],
+  ["charades","Baby charades","Act out diaper changes, midnight feeds and lullabies.",["Teams","Timer"],"#bcd6ee"],
+  ["scramble","Word scramble","Unscramble baby words before the timer runs out.",["Teams","Timer"],"#f6dfa0"]]},
+ {g:"Grand finale",s:"Keith and Anushka take the hot seat.",items:[
+  ["mom-or-dad","Mommy or daddy?","Who's more likely? Guests guess, then the parents-to-be answer with a raised shoe.",["A shoe from each parent","Teams"],"#f3b9c9"]]}
+];
+const ALL=GAMES.flatMap(g=>g.items);
+const heart=`<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M20 8c-6-10-22-6-18 8l18 18 18-18c4-14-12-18-18-8z" fill="#d2ae55"/></svg>`;
+$("games").innerHTML=GAMES.map(g=>`<section class="band grp"><div class="wrap"><div class="gh2">${heart}<h2>${g.g}</h2></div><p class="sub">${g.s}</p><div class="cards">${g.items.map(([id,t,d,tags,c])=>`<a class="card${g.items.length===1?" fin":""}" href="#${id}" style="--c:${c}"><h3>${t}</h3><p>${d}</p><div class="tags">${tags.map(x=>`<span>${x}</span>`).join("")}</div>${g.items.length===1?`<span class="go">Let's play</span>`:""}</a>`).join("")}</div></div></section>`).join("");
+$("jump").innerHTML=ALL.map(([id,t])=>`<option value="${id}">${t}</option>`).join("");
+function route(){
+  const id=location.hash.slice(1),k=ALL.findIndex(x=>x[0]===id);
+  $("ty").hidden=id!=="thank-you";
+  if(k<0){$("play").hidden=true;$("frame").removeAttribute("src");document.title="Baby shower games";return}
+  $("play").hidden=false;$("ptitle").textContent=ALL[k][1];$("jump").value=id;document.title=ALL[k][1]+" | Baby shower games";
+  if($("frame").getAttribute("src")!==id+".html")$("frame").setAttribute("src",id+".html");
+  $("prevG").disabled=k===0;$("nextG").disabled=k===ALL.length-1;
+  $("nextG").style.opacity=k===ALL.length-1?.4:1;$("prevG").style.opacity=k===0?.4:1;
+}
+const go=d=>{const k=ALL.findIndex(x=>x[0]===location.hash.slice(1));if(ALL[k+d])location.hash=ALL[k+d][0]};
+$("homeBtn").addEventListener("click",()=>{location.hash=""});
+$("prevG").addEventListener("click",()=>go(-1));
+$("nextG").addEventListener("click",()=>go(1));
+$("jump").addEventListener("change",e=>{location.hash=e.target.value});
+$("playBtn").addEventListener("click",()=>$("games").scrollIntoView({behavior:"smooth"}));
+$("thanksBtn").addEventListener("click",()=>{location.hash="thank-you"});
+$("tyClose").addEventListener("click",()=>{location.hash=""});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&location.hash==="#thank-you")location.hash=""});
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
